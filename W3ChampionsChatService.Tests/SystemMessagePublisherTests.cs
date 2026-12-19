@@ -327,7 +327,7 @@ public class SystemMessagePublisherTests : IntegrationTestBase
         // miss, so the catch cannot resolve a winner and must fall through to `throw;`. The catch
         // filters only on Category == DuplicateKey, not on which index collided, so this is the
         // property standing between an unrelated unique-constraint failure and a bogus Ok result.
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             () => racingPublisher.Publish(channel, Intro(), dedupeKey: "match_intro"),
             "an unexplained duplicate-key failure whose winner cannot be found must surface, not be swallowed into a fabricated Ok");
     }

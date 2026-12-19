@@ -75,7 +75,7 @@ public class MembershipRepositoryTests : IntegrationTestBase
         var repo = new MembershipRepository(MongoClient, new ChannelRepository(MongoClient));
         await repo.Insert(new ChannelMembership { ChannelId = "chan1", BattleTag = "Peter#123", JoinedAt = DateTime.UtcNow });
 
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             () => repo.Insert(new ChannelMembership { ChannelId = "chan1", BattleTag = "Peter#123", JoinedAt = DateTime.UtcNow }));
     }
 
@@ -114,7 +114,7 @@ public class MembershipRepositoryTests : IntegrationTestBase
             Builders<ChannelMembership>.IndexKeys.Ascending(m => m.BattleTag),
             new CreateIndexOptions { Name = "ix_battleTag" }));
 
-        Assert.DoesNotThrowAsync(() => ChatDomainIndexes.EnsureAllAsync(MongoClient));
+        await Assert.DoesNotThrowAsync(() => ChatDomainIndexes.EnsureAllAsync(MongoClient));
 
         var indexes = await (await memberships.Indexes.ListAsync()).ToListAsync();
         Assert.IsFalse(indexes.Any(i => i["name"] == "ix_battleTag"), "the pre-existing old-named index must be dropped");

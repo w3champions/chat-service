@@ -255,7 +255,7 @@ public class ChatHubFriendPresenceTests : IntegrationTestBase
         // OfflineFriendTag deliberately never connects.
 
         ChatHub subjectHub = null;
-        Assert.DoesNotThrowAsync(async () => subjectHub = await Connect("conn-subject", SubjectTag),
+        await Assert.DoesNotThrowAsync(async () => subjectHub = await Connect("conn-subject", SubjectTag),
             "an offline friend in the list must never crash the connect path");
         Assert.That(subjectHub, Is.Not.Null);
 
@@ -336,7 +336,7 @@ public class ChatHubFriendPresenceTests : IntegrationTestBase
 
         await Connect("conn-friend", FriendTag);
 
-        Assert.DoesNotThrowAsync(async () => await Connect("conn-subject", SubjectTag),
+        await Assert.DoesNotThrowAsync(async () => await Connect("conn-subject", SubjectTag),
             "an unavailable relationship snapshot must never fail (or throw out of) the connect path");
         Assert.That(_sessionRegistry.TryGetByConnectionId("conn-subject", out _), Is.True,
             "the connect still succeeds despite the snapshot being unavailable");
@@ -388,7 +388,7 @@ public class ChatHubFriendPresenceTests : IntegrationTestBase
         await Connect("conn-friendb", FriendBTag);
         _harness.ThrowOnSend("conn-frienda");
 
-        Assert.DoesNotThrowAsync(async () => await Connect("conn-subject", SubjectTag),
+        await Assert.DoesNotThrowAsync(async () => await Connect("conn-subject", SubjectTag),
             "one friend's dead socket must never propagate out of the connect path");
 
         Assert.That(FriendPresenceFor("conn-friendb").Count(p => p.BattleTag == SubjectTag && p.Online), Is.EqualTo(1),

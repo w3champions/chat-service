@@ -98,7 +98,7 @@ public class ChatHubPermissionFilterTests
     [TestCase("BanUser")]
     [TestCase("DeleteMessage")]
     [TestCase("PurgeMessagesFromUser")]
-    public void RealChatHub_ModeratorOnlyMethods_DeclareTheAttribute_AndAreEnforced(string method)
+    public async Task RealChatHub_ModeratorOnlyMethods_DeclareTheAttribute_AndAreEnforced(string method)
     {
         // Drives the ACTUAL ChatHub method metadata: the attribute must be present (the filter reads it),
         // and a REGISTERED non-moderator connection is rejected (acceptance 6).
@@ -110,37 +110,37 @@ public class ChatHubPermissionFilterTests
         var filter = FilterWith(connectionId, Identity(isAdmin: false));
         var ctx = BuildContext<ChatHub>(method, connectionId);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             $"A registered non-moderator must be rejected from {method}");
     }
 
     // ── Attribute-driven enforcement (purpose-built TestHub) ──────────────────────────────
 
     [Test]
-    public void AttributedMethod_NonModerator_ThrowsHubException()
+    public async Task AttributedMethod_NonModerator_ThrowsHubException()
     {
         const string connectionId = "conn-1";
         var filter = FilterWith(connectionId, Identity(isAdmin: false));
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresModeration), connectionId);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "A non-moderator must be rejected from a [UserHasPermission(Moderation)] method");
     }
 
     [Test]
-    public void AttributedMethod_AdminWithoutThatPermission_ThrowsHubException()
+    public async Task AttributedMethod_AdminWithoutThatPermission_ThrowsHubException()
     {
         // Admin, but holds a DIFFERENT permission than the one the method declares → rejected.
         const string connectionId = "conn-1";
         var filter = FilterWith(connectionId, Identity(isAdmin: true, EPermission.Maps));
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresModeration), connectionId);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "An admin without the declared permission must be rejected");
     }
 
     [Test]
-    public void AttributedMethod_NonAdminHoldingPermission_ThrowsHubException()
+    public async Task AttributedMethod_NonAdminHoldingPermission_ThrowsHubException()
     {
         // Independently pins the IsAdmin conjunct: a NON-admin who nonetheless holds the declared
         // permission must STILL be rejected (authorization is IsAdmin AND permission, not permission alone).
@@ -151,7 +151,7 @@ public class ChatHubPermissionFilterTests
         var filter = FilterWith(connectionId, Identity(isAdmin: false, EPermission.Moderation));
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresModeration), connectionId);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "A non-admin holding the declared permission must STILL be rejected (IsAdmin is required)");
     }
 
@@ -168,7 +168,7 @@ public class ChatHubPermissionFilterTests
     }
 
     [Test]
-    public void AttributeDrivesTheRequiredPermission_NotAHardcodedModeration()
+    public async Task AttributeDrivesTheRequiredPermission_NotAHardcodedModeration()
     {
         // The method declares Queue (not Moderation). A user holding ONLY Moderation must be REJECTED,
         // proving the required permission comes from the attribute, not a Moderation constant in the filter.
@@ -176,7 +176,7 @@ public class ChatHubPermissionFilterTests
         var filter = FilterWith(connectionId, Identity(isAdmin: true, EPermission.Moderation));
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresQueue), connectionId);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "Holding Moderation must NOT satisfy a method that declares [UserHasPermission(Queue)]");
     }
 
@@ -228,18 +228,18 @@ public class ChatHubPermissionFilterTests
     // ── Fail-closed: no session, or a displaced stale connection, is rejected ─────────────
 
     [Test]
-    public void UnregisteredConnection_AttributedMethod_ThrowsHubException()
+    public async Task UnregisteredConnection_AttributedMethod_ThrowsHubException()
     {
         // A real registry with NO Register for this connection → TryGetByConnectionId is false → rejected.
         var filter = new ChatHubPermissionFilter(new SessionRegistry());
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresModeration), "conn-unregistered");
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "A connection with no registry session must be rejected (fail-closed)");
     }
 
     [Test]
-    public void DisplacedStaleConnection_AttributedMethod_ThrowsHubException()
+    public async Task DisplacedStaleConnection_AttributedMethod_ThrowsHubException()
     {
         // Register OLD, then register NEW for the SAME battleTag: NEW displaces OLD. Even though OLD's
         // captured identity WAS a moderator, TryGetByConnectionId(oldConn) now returns false, so invoking
@@ -255,7 +255,7 @@ public class ChatHubPermissionFilterTests
         var filter = new ChatHubPermissionFilter(registry);
         var ctx = BuildContext<TestHub>(nameof(TestHub.RequiresModeration), oldConn);
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(ctx, PassThrough),
             "A displaced stale connection must be rejected even though its identity was a moderator");
     }
 
@@ -278,7 +278,7 @@ public class ChatHubPermissionFilterTests
             BuildContext<TestHub>(nameof(TestHub.RequiresModeration), modConn), PassThrough);
         Assert.AreEqual("ok", modResult, "The moderator connection resolves to a moderator identity and passes");
 
-        Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(
+        await Assert.ThrowsAsync<HubException>(async () => await filter.InvokeMethodAsync(
                 BuildContext<TestHub>(nameof(TestHub.RequiresModeration), plainConn), PassThrough),
             "The non-moderator connection, distinguished only by its connectionId, is rejected");
     }

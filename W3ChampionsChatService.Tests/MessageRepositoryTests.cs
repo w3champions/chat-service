@@ -48,7 +48,7 @@ public class MessageRepositoryTests : IntegrationTestBase
         var repo = new MessageRepository(MongoClient);
         await repo.Insert(NewMessage("chan1", 7));
 
-        Assert.ThrowsAsync<MongoWriteException>(() => repo.Insert(NewMessage("chan1", 7)));
+        await Assert.ThrowsAsync<MongoWriteException>(() => repo.Insert(NewMessage("chan1", 7)));
         await repo.Insert(NewMessage("chan2", 7)); // same seq in another channel is fine
     }
 
@@ -100,7 +100,7 @@ public class MessageRepositoryTests : IntegrationTestBase
             Builders<ChannelMessage>.IndexKeys.Ascending(m => m.Sender.BattleTag).Ascending(m => m.SentAt),
             new CreateIndexOptions { Name = "ix_sender_sentAt" }));
 
-        Assert.DoesNotThrowAsync(() => ChatDomainIndexes.EnsureAllAsync(MongoClient));
+        await Assert.DoesNotThrowAsync(() => ChatDomainIndexes.EnsureAllAsync(MongoClient));
 
         var indexes = await (await messages.Indexes.ListAsync()).ToListAsync();
         Assert.IsFalse(indexes.Any(i => i["name"] == "ix_sender_sentAt"), "the pre-existing old-named index must be dropped");

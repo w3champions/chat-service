@@ -405,7 +405,7 @@ public class MatchChannelServiceTests : IntegrationTestBase
 
         var channel = await _service.CreateOrGet("match-1", "Match 1", Members(offline), focus: false);
 
-        Assert.DoesNotThrowAsync(async () => await _service.DeleteChannel("match-1"));
+        await Assert.DoesNotThrowAsync(async () => await _service.DeleteChannel("match-1"));
 
         Assert.That(_harness.AllSignals, Is.Empty, "an offline member receives zero live signals, and no error is thrown");
         Assert.That(await _membershipRepository.LoadForChannel(channel.Id), Is.Empty, "the teardown still completes for an offline-only channel");
@@ -991,7 +991,7 @@ public class MatchChannelServiceTests : IntegrationTestBase
         // delete (e1, 1) — stale coordinates relative to the vanished channel, but there is no live document
         // at all for TryAdvanceAssertion to compare against, so it must heal idempotently rather than throw.
         ChatChannel healed = null;
-        Assert.DoesNotThrowAsync(
+        await Assert.DoesNotThrowAsync(
             async () => healed = await _service.CreateOrGet("match-1", "My Lobby", Members(alice), focus: false, epoch: "e1", seq: 1),
             "the late create must heal idempotently — never throw on a stale (epoch, seq) against a fresh doc");
 
@@ -1215,7 +1215,7 @@ public class MatchChannelServiceTests : IntegrationTestBase
     [Test]
     public async Task EpochSync_UnknownRefInLiveList_IsANoOp()
     {
-        Assert.DoesNotThrowAsync(async () => await _service.ApplyEpochSync("e2", Members("never-existed")));
+        await Assert.DoesNotThrowAsync(async () => await _service.ApplyEpochSync("e2", Members("never-existed")));
 
         Assert.That(await _channelRepository.LoadBySystemRef(SystemChannelKind.Match, "never-existed"), Is.Null,
             "listing a ref with no channel neither creates one nor throws");

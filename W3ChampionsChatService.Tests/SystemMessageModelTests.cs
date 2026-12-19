@@ -87,7 +87,7 @@ public class SystemMessageModelTests : IntegrationTestBase
         await _messages.Insert(NewSystemMessage("chan-1", 1, "match_intro"));
         await _messages.Insert(NewSystemMessage("chan-2", 1, "match_intro"));
 
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             async () => await _messages.Insert(NewSystemMessage("chan-1", 2, "match_intro")),
             "ux_channelId_dedupeKey makes a duplicate (channel, dedupeKey) a hard write error");
     }
@@ -106,7 +106,7 @@ public class SystemMessageModelTests : IntegrationTestBase
             SentAt = System.DateTime.UtcNow,
         });
 
-        Assert.DoesNotThrowAsync(async () => await _messages.Insert(new ChannelMessage
+        await Assert.DoesNotThrowAsync(async () => await _messages.Insert(new ChannelMessage
         {
             ChannelId = "chan-1",
             Seq = 2,

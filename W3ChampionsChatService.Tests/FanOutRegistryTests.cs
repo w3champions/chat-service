@@ -493,12 +493,12 @@ public class FanOutRegistryTests
     // ---------------------------------------------------------------------
 
     [Test]
-    public void ParallelMutateAndRead_AcrossBothRegistries_DoesNotThrow()
+    public async Task ParallelMutateAndRead_AcrossBothRegistries_DoesNotThrow()
     {
         const int connectionCount = 50;
         var connectionIds = Enumerable.Range(0, connectionCount).Select(i => $"conn-{i}").ToList();
 
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
         {
             var tasks = connectionIds.Select(connectionId => Task.Run(() =>
             {

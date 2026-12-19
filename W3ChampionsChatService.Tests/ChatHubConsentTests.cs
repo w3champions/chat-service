@@ -529,7 +529,7 @@ public class ChatHubConsentTests : IntegrationTestBase
         ThrowOnSend(RecipientConn);
 
         SendMessageResult result = null;
-        Assert.DoesNotThrowAsync(
+        await Assert.DoesNotThrowAsync(
             async () => result = await initiatorHub.SendMessage(channel.Id, "resurfacing message"),
             "a torn-down recipient connection during the resurfaced RequestReceived push must not propagate " +
             "out of SendMessage — the message is already persisted (C5 LOW-1 fault-isolation fix)");

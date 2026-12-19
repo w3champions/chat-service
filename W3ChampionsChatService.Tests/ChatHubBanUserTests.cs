@@ -335,7 +335,7 @@ public class ChatHubBanUserTests : IntegrationTestBase
     }
 
     [Test]
-    public void BanUser_UserNotConnected_NoException()
+    public async Task BanUser_UserNotConnected_NoException()
     {
         // Banning a user who is not currently connected — should complete without error
         var adminUser = new ChatUser("admin#1", true, null, new ProfilePicture(), null, null);
@@ -343,7 +343,7 @@ public class ChatHubBanUserTests : IntegrationTestBase
 
         var endDate = DateTime.UtcNow.AddDays(1).ToString("O");
 
-        Assert.DoesNotThrowAsync(() =>
+        await Assert.DoesNotThrowAsync(() =>
             _chatHub.BanUser("offline#999", "reason", false, endDate));
     }
 

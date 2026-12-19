@@ -520,7 +520,7 @@ public class ChatHubDeletionTests : IntegrationTestBase
         Serilog.Log.Logger = testLogger;
         try
         {
-            Assert.ThrowsAsync<InvalidOperationException>(() => _chatHub.DeleteMessage(message.Id));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _chatHub.DeleteMessage(message.Id));
         }
         finally
         {
@@ -874,7 +874,7 @@ public class ChatHubDeletionTests : IntegrationTestBase
         Serilog.Log.Logger = testLogger;
         try
         {
-            Assert.ThrowsAsync<InvalidOperationException>(() => _chatHub.PurgeMessagesFromUser("target#123"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _chatHub.PurgeMessagesFromUser("target#123"));
         }
         finally
         {

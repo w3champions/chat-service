@@ -132,7 +132,7 @@ public class MatchChannelRefGateTests
     [Test]
     public async Task BodyThrows_StillReleases()
     {
-        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
         {
             using var _ = await _gate.AcquireAsync("a");
             throw new InvalidOperationException("boom");

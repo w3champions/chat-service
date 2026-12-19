@@ -78,7 +78,7 @@ public class ChannelRepositoryTests : IntegrationTestBase
         var pairKey = DmPairKey.For("Peter#123", "Wolf#456");
 
         await repo.Insert(new ChatChannel { Type = ChannelType.Dm, PairKey = pairKey });
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             () => repo.Insert(new ChatChannel { Type = ChannelType.Dm, PairKey = pairKey }));
 
         // two public channels without PairKey are fine (partial index only covers Type == Dm)
@@ -114,10 +114,10 @@ public class ChannelRepositoryTests : IntegrationTestBase
     }
 
     [Test]
-    public void AllocateSeq_UnknownChannel_Throws()
+    public async Task AllocateSeq_UnknownChannel_Throws()
     {
         var repo = new ChannelRepository(MongoClient);
-        Assert.ThrowsAsync<InvalidOperationException>(() => repo.AllocateSeq("does-not-exist", DateTime.UtcNow));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repo.AllocateSeq("does-not-exist", DateTime.UtcNow));
     }
 
     [Test]
@@ -194,11 +194,11 @@ public class ChannelRepositoryTests : IntegrationTestBase
         var repo = new ChannelRepository(MongoClient);
 
         await repo.Insert(new ChatChannel { Type = ChannelType.Public, Name = "Dup", NormalizedName = "dup" });
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             () => repo.Insert(new ChatChannel { Type = ChannelType.Public, Name = "Dup2", NormalizedName = "dup" }));
 
         await repo.Insert(new ChatChannel { Type = ChannelType.SemiPublic, Name = "SemiDup", NormalizedName = "semidup" });
-        Assert.ThrowsAsync<MongoWriteException>(
+        await Assert.ThrowsAsync<MongoWriteException>(
             () => repo.Insert(new ChatChannel { Type = ChannelType.SemiPublic, Name = "SemiDup2", NormalizedName = "semidup" }));
 
         // same normalized name across DIFFERENT name-joinable types is fine — compound key

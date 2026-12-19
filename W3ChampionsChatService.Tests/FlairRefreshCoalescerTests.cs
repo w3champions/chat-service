@@ -119,13 +119,13 @@ public class FlairRefreshCoalescerTests
     }
 
     [Test]
-    public void Flush_WhenOneRefreshThrows_StillRefreshesTheRest()
+    public async Task Flush_WhenOneRefreshThrows_StillRefreshesTheRest()
     {
         _refresher.Throw = true;
         _coalescer.RecordChange("peter#123");
         _coalescer.RecordChange("alice#456");
 
-        Assert.DoesNotThrowAsync(() => _coalescer.Flush());
+        await Assert.DoesNotThrowAsync(() => _coalescer.Flush());
 
         Assert.That(_refresher.Refreshed, Has.Count.EqualTo(2),
             "one player's failed refresh must not cancel everyone else's");

@@ -1063,7 +1063,7 @@ public class FanOutEngineTests
     }
 
     [Test]
-    public void SystemMessageInMatchChannel_ProducesNoPreview_AndDoesNotThrow()
+    public async Task SystemMessageInMatchChannel_ProducesNoPreview_AndDoesNotThrow()
     {
         var harness = new HubPushCaptureHarness();
         var focusRegistry = new FocusRegistry();
@@ -1088,7 +1088,7 @@ public class FanOutEngineTests
             SentAt = Now,
         };
 
-        Assert.DoesNotThrowAsync(async () =>
+        await Assert.DoesNotThrowAsync(async () =>
             await engine.OnMessagePersisted(channel, systemMessage, senderConnectionId: null, isShadow: false, Now),
             "a system message has a null Sender — the preview build must not dereference it");
 
