@@ -324,7 +324,7 @@ public class ChatHubClanChannelTests : IntegrationTestBase
     }
 
     [Test]
-    public void Connect_WhenClanShellCreationFails_StillConnects_WithoutTheClanChannel()
+    public async Task Connect_WhenClanShellCreationFails_StillConnects_WithoutTheClanChannel()
     {
         // PR41 review (P2): creating the channel shell is part of the GRANT, not the revocation, so it
         // belongs on the fail-soft path. Creating a shell grants nobody access, and this call sits on the
@@ -337,7 +337,7 @@ public class ChatHubClanChannelTests : IntegrationTestBase
             .ThrowsAsync(new TimeoutException("mongo hiccup"));
         _channelRepository = throwingChannels.Object;
 
-        Assert.DoesNotThrowAsync(async () => await Connect(),
+        await Assert.DoesNotThrowAsync(async () => await Connect(),
             "a failed clan-shell creation must never cost the user their chat session");
 
         var state = CapturedSessionState();
@@ -465,7 +465,7 @@ public class ChatHubClanChannelTests : IntegrationTestBase
         var ticket = _ticketStore.Mint(Identity(), DateTime.UtcNow);
         var hub = BuildConnection("conn-2", ticket);
 
-        Assert.ThrowsAsync<TimeoutException>(
+        await Assert.ThrowsAsync<TimeoutException>(
             async () => await hub.OnConnectedAsync(),
             "a failed revocation must fail the connect — never silently leave the user in their old clan");
     }

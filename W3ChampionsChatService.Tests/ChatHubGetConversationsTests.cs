@@ -360,14 +360,14 @@ public class ChatHubGetConversationsTests : IntegrationTestBase
     }
 
     [Test]
-    public void GetConversations_HalfCursor_ThrowsHubException()
+    public async Task GetConversations_HalfCursor_ThrowsHubException()
     {
         RegisterSession("conn-1", BattleTag);
         var hub = BuildHub("conn-1");
 
-        Assert.ThrowsAsync<HubException>(() => hub.GetConversations(Now, null, limit: 10),
+        await Assert.ThrowsAsync<HubException>(() => hub.GetConversations(Now, null, limit: 10),
             "cursorLastMessageAt without cursorChannelId is a client bug");
-        Assert.ThrowsAsync<HubException>(() => hub.GetConversations(null, "some-id", limit: 10),
+        await Assert.ThrowsAsync<HubException>(() => hub.GetConversations(null, "some-id", limit: 10),
             "cursorChannelId without cursorLastMessageAt is a client bug");
     }
 

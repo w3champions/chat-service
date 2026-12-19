@@ -110,7 +110,7 @@ public class NotificationPreferenceRepositoryTests : IntegrationTestBase
             UpdatedAt = DateTime.UtcNow,
         });
 
-        Assert.ThrowsAsync<MongoWriteException>(() => collection.InsertOneAsync(new NotificationPreference
+        await Assert.ThrowsAsync<MongoWriteException>(() => collection.InsertOneAsync(new NotificationPreference
         {
             BattleTag = "peter#123",
             ChannelId = "chan1",

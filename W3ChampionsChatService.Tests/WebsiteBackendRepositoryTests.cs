@@ -40,33 +40,33 @@ public class WebsiteBackendRepositoryTests
     }
 
     [Test]
-    public void GetChatDetails_OnErrorStatusWithDeserializableBody_Throws()
+    public async Task GetChatDetails_OnErrorStatusWithDeserializableBody_Throws()
     {
         // The exact shape that used to slip through: a JSON error envelope binds happily to
         // ChatDetailsDto, leaving every property (including ClanId) null — with NO exception.
         var repository = RepositoryReturning(HttpStatusCode.InternalServerError, "{\"error\":\"boom\"}");
 
-        Assert.ThrowsAsync<HttpRequestException>(
+        await Assert.ThrowsAsync<HttpRequestException>(
             async () => await repository.GetChatDetails("peter#123"),
             "a wb 500 must throw so GetUserFromIdentity falls back with FreshFromWb: false — otherwise an "
             + "outage is indistinguishable from 'this player has no clan' and evicts them from their clan channel");
     }
 
     [Test]
-    public void GetChatDetails_OnNotFound_Throws()
+    public async Task GetChatDetails_OnNotFound_Throws()
     {
         var repository = RepositoryReturning(HttpStatusCode.NotFound, "{}");
 
-        Assert.ThrowsAsync<HttpRequestException>(async () => await repository.GetChatDetails("peter#123"));
+        await Assert.ThrowsAsync<HttpRequestException>(async () => await repository.GetChatDetails("peter#123"));
     }
 
     [Test]
-    public void GetChatDetails_OnSuccessWithEmptyBody_Throws()
+    public async Task GetChatDetails_OnSuccessWithEmptyBody_Throws()
     {
         // A 200 with an empty body deserializes to a NULL DTO — malformed, not "no clan".
         var repository = RepositoryReturning(HttpStatusCode.OK, "");
 
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await repository.GetChatDetails("peter#123"));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await repository.GetChatDetails("peter#123"));
     }
 
     [Test]

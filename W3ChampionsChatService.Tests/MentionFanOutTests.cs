@@ -757,7 +757,7 @@ public class MentionFanOutTests : IntegrationTestBase
         var throwingInbox = new ThrowingInsertRepository(MongoClient, "wolf#456");
         var faultyFanOut = new MentionFanOut(_harness.HubContext, _sessionRegistry, _membershipRepository, throwingInbox, _userDirectory, RelationshipProviderTestFactory.CreateIgnored(), new NotificationPreferenceRepository(MongoClient));
 
-        Assert.DoesNotThrowAsync(() => faultyFanOut.NotifyAsync(Channel(), Message(), new[] { "wolf#456", "frank#789" }, Now),
+        await Assert.DoesNotThrowAsync(() => faultyFanOut.NotifyAsync(Channel(), Message(), new[] { "wolf#456", "frank#789" }, Now),
             "a single target's failed insert must be fault-isolated — NotifyAsync must not throw");
 
         // wolf's insert failed → no entry, and (insert-before-push) no event either.

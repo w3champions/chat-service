@@ -226,7 +226,7 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
     {
         var caller = await Connect("conn-caller", "Caller#1");
 
-        Assert.ThrowsAsync<HubException>(async () => await caller.GetPresence(null));
+        await Assert.ThrowsAsync<HubException>(async () => await caller.GetPresence(null));
     }
 
     [Test]
@@ -237,7 +237,7 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
             .Select(i => $"tag{i}#1")
             .ToArray();
 
-        Assert.ThrowsAsync<HubException>(async () => await caller.GetPresence(tooMany));
+        await Assert.ThrowsAsync<HubException>(async () => await caller.GetPresence(tooMany));
     }
 
     [Test]
@@ -262,14 +262,14 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
     }
 
     [Test]
-    public void GetPresence_FailClosedSession_PrecedesArgValidation_EvenForNullArray()
+    public async Task GetPresence_FailClosedSession_PrecedesArgValidation_EvenForNullArray()
     {
         // Review-note follow-up: proves the session check strictly precedes the malformed-arg guards —
         // a ghost connection with a NULL array must still get PermissionDenied, never a HubException.
         var hub = BuildHub("conn-ghost");
 
         GetPresenceResult result = null;
-        Assert.DoesNotThrowAsync(async () => result = await hub.GetPresence(null));
+        await Assert.DoesNotThrowAsync(async () => result = await hub.GetPresence(null));
 
         Assert.That(result.Code, Is.EqualTo(ChatResultCode.PermissionDenied));
     }
@@ -406,7 +406,7 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
     {
         var caller = await Connect("conn-caller", "Caller#1");
 
-        Assert.ThrowsAsync<HubException>(async () => await caller.GetPresenceDetails(null));
+        await Assert.ThrowsAsync<HubException>(async () => await caller.GetPresenceDetails(null));
     }
 
     [Test]
@@ -417,7 +417,7 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
             .Select(i => $"tag{i}#1")
             .ToArray();
 
-        Assert.ThrowsAsync<HubException>(async () => await caller.GetPresenceDetails(tooMany));
+        await Assert.ThrowsAsync<HubException>(async () => await caller.GetPresenceDetails(tooMany));
     }
 
     [Test]
@@ -442,14 +442,14 @@ public class ChatHubPresenceReadTests : IntegrationTestBase
     }
 
     [Test]
-    public void GetPresenceDetails_FailClosedSession_PrecedesArgValidation_EvenForNullArray()
+    public async Task GetPresenceDetails_FailClosedSession_PrecedesArgValidation_EvenForNullArray()
     {
         // Review-note follow-up: proves the session check strictly precedes the malformed-arg guards —
         // a ghost connection with a NULL array must still get PermissionDenied, never a HubException.
         var hub = BuildHub("conn-ghost");
 
         GetPresenceDetailsResult result = null;
-        Assert.DoesNotThrowAsync(async () => result = await hub.GetPresenceDetails(null));
+        await Assert.DoesNotThrowAsync(async () => result = await hub.GetPresenceDetails(null));
 
         Assert.That(result.Code, Is.EqualTo(ChatResultCode.PermissionDenied));
     }

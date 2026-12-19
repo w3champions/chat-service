@@ -519,12 +519,12 @@ public class ChatHubGetMessagesTests : IntegrationTestBase
     // ---------------------------------------------------------------------------------------------
 
     [Test]
-    public void GetMessages_BothSeqParams_ThrowsHubException()
+    public async Task GetMessages_BothSeqParams_ThrowsHubException()
     {
         RegisterSession("conn-1", BattleTag);
         var hub = BuildHub("conn-1");
 
-        Assert.ThrowsAsync<HubException>(async () => await hub.GetMessages("some-channel-id", beforeSeq: 5, aroundSeq: 5, limit: 10),
+        await Assert.ThrowsAsync<HubException>(async () => await hub.GetMessages("some-channel-id", beforeSeq: 5, aroundSeq: 5, limit: 10),
             "Supplying BOTH beforeSeq and aroundSeq is a client programming error — HubException, not a typed result");
     }
 

@@ -631,7 +631,7 @@ public class ChatHubMentionSearchTests : IntegrationTestBase
         await SeedDirectory("target#1", Now.AddDays(-1));
 
         SearchMentionCandidatesResult result = null;
-        Assert.DoesNotThrowAsync(async () => result = await hub.SearchMentionCandidates(channelId, "tar"));
+        await Assert.DoesNotThrowAsync(async () => result = await hub.SearchMentionCandidates(channelId, "tar"));
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result.Code, Is.EqualTo(ChatResultCode.Ok));

@@ -61,12 +61,12 @@ public class MentionInboxCleanerTests : IntegrationTestBase
         var cleaner = new MentionInboxCleaner(MongoClient);
 
         // PurgeMessagesFromUser's common case: zero eligible ids (nothing to clean up at all).
-        Assert.DoesNotThrowAsync(() => cleaner.RemoveForMessages(Array.Empty<string>()),
+        await Assert.DoesNotThrowAsync(() => cleaner.RemoveForMessages(Array.Empty<string>()),
             "an empty id list must be a safe no-op, not a throw");
 
         // PurgeMessagesFromUser's OTHER common case: eligible ids that reference no mention at all —
         // most of a purged user's messages were never mentioned in.
-        Assert.DoesNotThrowAsync(() => cleaner.RemoveForMessages(new[] { "never-mentioned-1", "never-mentioned-2" }),
+        await Assert.DoesNotThrowAsync(() => cleaner.RemoveForMessages(new[] { "never-mentioned-1", "never-mentioned-2" }),
             "a batch of ids matching no existing entry must be a safe no-op, not a throw");
 
         var remaining = await RawInbox().Find(FilterDefinition<MentionInboxEntry>.Empty).ToListAsync();

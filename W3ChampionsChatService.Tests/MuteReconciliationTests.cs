@@ -281,7 +281,7 @@ public class MuteReconciliationTests : IntegrationTestBase
     public async Task Service_ApplyMute_NoLiveConnection_DoesNotThrow()
     {
         // No connection for the target — applying a mute must be a graceful no-op.
-        Assert.DoesNotThrowAsync(() =>
+        await Assert.DoesNotThrowAsync(() =>
             _harness.Service.ApplyMuteToLiveConnections("ghost#1", MuteStatus.Full, DateTime.UtcNow.AddDays(1)));
         await Task.CompletedTask;
     }
@@ -289,7 +289,7 @@ public class MuteReconciliationTests : IntegrationTestBase
     [Test]
     public async Task Service_ClearMute_NoLiveConnection_DoesNotThrow()
     {
-        Assert.DoesNotThrowAsync(() => _harness.Service.ClearMuteOnLiveConnections("ghost#1"));
+        await Assert.DoesNotThrowAsync(() => _harness.Service.ClearMuteOnLiveConnections("ghost#1"));
         await Task.CompletedTask;
     }
 
